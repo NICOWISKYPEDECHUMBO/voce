@@ -1,0 +1,542 @@
+/* Base styles (copied and extended from original code) */
+:root{
+  /* Paleta inspirada em Dexter's Laboratory e Vaca e Frango */
+  --bgTop: #ffebc3;         /* amarelo pálido */
+  --bgBottom: #ffdce5;      /* rosa suave */
+  --panel: #fffdf9;         /* fundo claro para painéis */
+  --ink: #2f203a;           /* roxo escuro para textos */
+  --muted: #77526b;         /* roxo acinzentado para textos secundários */
+  --border: #ffa726;        /* laranja vibrante */
+  --card: #fff7e9;          /* bege claro para inputs e cartões */
+  --accent: #ff5252;        /* vermelho vivo (frango) */
+  --accent2: #ff7043;       /* laranja-avermelhado (vaca) */
+  --sep: #ff704333;         /* separador translúcido */
+  --ok: #81c784;            /* verde suave */
+  --warn: #ffb74d;          /* amarelo suave */
+  --danger: #e57373;        /* vermelho suave */
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  /* Gradiente de fundo utilizando a paleta escura */
+  background:linear-gradient(180deg,var(--bgTop),var(--bgBottom));
+  color:var(--ink);
+  font:500 14px/1.4 system-ui,Segoe UI,Roboto,Arial;
+}
+.wrap{max-width:1340px;margin:12px auto;padding:0 12px}
+h1{margin:0 0 10px;font:800 22px/1.2 system-ui;color:var(--ink);}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:12px}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,.05);
+  overflow:hidden;
+}
+/* Cabeçalho dos cards */
+.hd{
+  padding:10px 12px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  background:linear-gradient(180deg,var(--card),var(--panel));
+}
+.hd h2{margin:0;font:700 15px/1.2 system-ui;color:var(--ink);}
+.bd{padding:12px}
+textarea{
+  width:100%;min-height:140px;background:var(--card);color:var(--ink);
+  border:1px solid var(--border);border-radius:8px;padding:10px;resize:vertical;
+  font:500 14px/1.4 system-ui,Segoe UI,Roboto,Arial;
+}
+input,select{
+  background:var(--card);color:var(--ink);border:1px solid var(--border);
+  border-radius:8px;padding:8px 10px;width:100%;
+  font:500 14px/1.4 system-ui,Segoe UI,Roboto,Arial;
+}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{
+  appearance:none;
+  border:1px solid var(--border);
+  /* Gradiente de botão com cores de destaque */
+  background:linear-gradient(180deg,var(--accent2),var(--accent));
+  color:var(--ink);
+  padding:8px 12px;
+  border-radius:8px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.15s;
+}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.3);}
+.b-primary{
+  background:linear-gradient(180deg,var(--accent),var(--accent2));
+  border-color:var(--accent);
+  color:var(--ink);
+}
+.b-ok{background:var(--ok);border-color:transparent;color:#fff;}
+.b-danger{background:var(--danger);border-color:transparent;color:#fff;}
+.small{font-size:13px;padding:6px 10px}
+.note{color:var(--muted);font-size:12.5px}
+.tableWrap{
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:auto;
+  background:var(--panel);
+  max-height:60vh;
+}
+table{width:100%;border-collapse:separate;border-spacing:0}
+thead th{
+  position:sticky;
+  top:0;
+  background:linear-gradient(180deg,var(--card),var(--card));
+  color:var(--ink);
+  font-size:12.5px;
+  text-align:left;
+  padding:9px 8px;
+  border-bottom:1px solid var(--border);
+}
+tbody td{padding:10px 8px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:top;}
+tbody tr:hover{
+  /* Realce sutil nas linhas ao passar o mouse (fundo claro) */
+  background:rgba(255, 255, 255, 0.3);
+}
+td[contenteditable]{background:var(--card);border-radius:8px;}
+tr.sepRow td{border-bottom:2px dashed var(--sep)!important;box-shadow:0 2px 0 var(--card) inset;}
+tr.match td{box-shadow:0 0 0 1px var(--accent) inset,0 0 15px var(--accent2);} 
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px}
+.legend{font-size:12px;color:var(--muted)}
+.btn-del{border:1px solid var(--border);background:var(--danger);color:#fff;padding:4px 8px;border-radius:8px;font-size:12px;cursor:pointer;}
+.btn-del:hover{background:var(--warn);color:var(--ink);}
+.hero{
+  width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1px solid var(--border);
+  box-shadow:0 6px 16px rgba(0,0,0,.08);margin:0 0 10px 0;
+}
+[style*="margin-bottom:12px"]{margin-bottom:10px!important}
+/* Bonecos grid and cells */
+.boneco-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(60px,1fr));
+  gap:10px;
+  padding:10px;
+  background:var(--card);
+  border-radius:8px;
+  min-height:200px;
+  max-height:300px;
+  overflow-y:auto;
+}
+.boneco-cell{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  align-items:stretch;
+}
+button.boneco{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:4px;
+  width:100%;
+  min-height:55px;
+  font-weight:700;
+  border-radius:8px;
+  background:#f0f4ff;
+  border:2px solid var(--border);
+  color:var(--muted);
+  transition:.2s;
+}
+.boneco-head{
+  font-size:9px;
+  font-weight:800;
+  min-height:12px;
+  color:var(--ink);
+  width:100%;
+  text-align:center;
+  word-wrap:break-word;
+  line-height:1.2;
+}
+.boneco-body{
+  font-size:20px;
+  line-height:1;
+  margin-top:4px;
+}
+.boneco-body img{width:24px;height:24px;object-fit:contain;}
+.checkout-emoji img{width:24px;height:24px;object-fit:contain;}
+button.boneco.filled{
+  background:#fffbe6;
+  border-color:var(--accent);
+}
+button.boneco.filled.configured{
+  background:#e3f2fd;
+  border-color:#2196f3;
+}
+button.boneco.processed{
+  background:#e6ffed;
+  border-color:var(--ok);
+  color:var(--ok);
+}
+button.boneco.processed .boneco-head{
+  color:var(--ok);
+  text-decoration:line-through;
+}
+.boneco-plain{
+  font-size:12px;
+  padding:3px 6px;
+  border-radius:6px;
+  background:#fff;
+  border:1px solid var(--border);
+  cursor:pointer;
+  color:var(--ink);
+}
+.boneco-plain:hover{background:#e6f7ff;}
+/* Valor vazio */
+td.valor-vazio {
+  background:#f0fff4 !important;
+  box-shadow:0 0 8px var(--ok), 0 0 0 2px var(--ok) inset;
+  transition:.3s;
+  cursor:pointer;
+}
+/* Linha selecionada para correção */
+tr.selected-for-fix td{
+  background-color:#fffbe6 !important;
+  box-shadow:0 0 0 2px var(--warn) inset;
+}
+/* Remessa & checkout styles (same as before) */
+.remessa-container{display:flex;flex-direction:column;gap:10px;max-height:400px;overflow-y:auto;}
+.remessa-card{background:var(--card);border:2px solid var(--border);border-radius:8px;transition:.3s;}
+.remessa-card.active{border-color:var(--accent);box-shadow:0 0 10px var(--accent2);}
+.remessa-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 10px;
+  background:linear-gradient(180deg,var(--card),var(--panel));
+  cursor:pointer;
+}
+.remessa-header h3{
+  margin:0;
+  padding:2px 4px;
+  font-size:15px;
+  color:var(--ink);
+  border-radius:4px;
+}
+.remessa-header h3[contenteditable]:focus{
+  background:var(--panel);
+  box-shadow:0 0 0 2px var(--accent);
+  outline:none;
+}
+.remessa-total{
+  font-size:14px;
+  font-weight:800;
+  color:var(--ink);
+  background:var(--card);
+  padding:3px 6px;
+  border-radius:6px;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.remessa-body{padding:10px;display:flex;flex-direction:column;gap:8px;}
+.checkout-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:6px 8px;
+  border-radius:8px;
+  transition:.3s;
+  margin-bottom:4px;
+  color:var(--ink);
+}
+.checkout-item.paid{
+  /* Cor de fundo suave para itens pagos */
+  background:#e6ffed;
+  border-color:var(--ok);
+}
+.checkout-item.paid .checkout-info{
+  text-decoration:line-through;
+  opacity:0.7;
+}
+.checkout-item.paid .checkout-total{
+  opacity:0.7;
+}
+.checkout-emoji{font-size:24px;text-align:center;}
+.checkout-info strong{font-size:14px;color:var(--ink);}
+.checkout-info small{font-size:12px;color:var(--muted);}
+.checkout-total{font-weight:800;font-size:14px;color:var(--ink);}
+.btn-del-checkout{
+  background:var(--danger);
+  color:#fff;
+  padding:4px 8px;
+  font-size:14px;
+  border-color:var(--border);
+}
+.checkout-item .checkout-main{display:grid;grid-template-columns:30px 1fr auto auto auto;gap:10px;align-items:center;cursor:pointer;}
+.checkout-item .exam-details{font-size:12px;padding-left:40px;margin-top:4px;color:var(--ink);}
+.checkout-item .exam-details .detail-row{display:flex;justify-content:space-between;gap:10px;margin-bottom:2px;}
+/* Monitor card styles */
+.monitor-cards{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-height:400px;
+  overflow-y:auto;
+}
+.monitor-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  transition:.3s;
+}
+.monitor-card.selected{
+  border-color:var(--accent);
+  box-shadow:0 0 8px var(--accent2);
+}
+.monitor-card.paid{
+  background:#e6ffed;
+  border-color:var(--ok);
+}
+.monitor-card .monitor-header{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.monitor-card img{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+}
+.monitor-card .monitor-info{
+  flex:1;
+  font-size:13px;
+}
+.monitor-card .monitor-total{
+  font-weight:800;
+  margin-left:auto;
+}
+.monitor-card .monitor-actions button{
+  margin-left:4px;
+  font-size:12px;
+  padding:4px 6px;
+  border:1px solid var(--border);
+  background:#fff;
+  color:var(--ink);
+  border-radius:6px;
+  cursor:pointer;
+}
+.monitor-card .monitor-actions button:hover{
+  background:#f0f4ff;
+}
+.monitor-card .monitor-summary{
+  font-size:12px;
+  color:var(--muted);
+  cursor:pointer;
+  margin-left:48px;
+}
+.monitor-card .monitor-exams{
+  font-size:12px;
+  margin-left:48px;
+  margin-top:4px;
+  display:none;
+}
+.monitor-card .monitor-exams div{
+  display:flex;
+  justify-content:space-between;
+}
+
+/*
+ * Temática Cartoon (Dexter e Vaca e Frango)
+ * Aplica bordas tracejadas com cores vibrantes e um enfeite de ícones no topo de cada cartão
+ */
+.card,
+.remessa-card,
+.monitor-card {
+  position: relative;
+  border: 3px dashed var(--border);
+  border-radius: 12px;
+  padding-top: 26px; /* reserva espaço para os ícones decorativos */
+}
+
+.card::before,
+.remessa-card::before,
+.monitor-card::before {
+  content: "🐮🐔🐮🐔";
+  position: absolute;
+  top: -18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 18px;
+  pointer-events: none;
+}
+
+/* Rua dos Bonecos */
+.rua{
+  /* Rua horizontal com rolagem lateral infinita */
+  height:220px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:10px;
+  border:2px solid var(--border);
+  background:var(--panel);
+  display:flex;
+  align-items:flex-end;
+  white-space:nowrap;
+  gap:8px;
+}
+
+.street-boneco{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--card);
+  border:2px solid var(--border);
+  border-radius:8px;
+  padding:6px 8px;
+  animation:descend 0.5s ease-out;
+  cursor:pointer;
+  /* cada boneco ocupa somente o espaço necessário na rua */
+  white-space:normal;
+}
+
+.street-boneco .avatar img{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+}
+
+/* Quando o avatar é representado por um emoji (ex.: 🧍),
+ * aumentamos o tamanho da fonte para melhorar a visibilidade */
+.street-boneco .avatar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+}
+
+/* Exibe o contador de bonecos na rua abaixo da rua */
+.street-info{
+  margin-top:6px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.street-boneco .name{
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink);
+  flex:1;
+}
+
+.street-boneco.explode{
+  animation:explode 0.5s forwards;
+}
+
+@keyframes descend{
+  from{transform:translateY(-50px);opacity:0;}
+  to{transform:translateY(0);opacity:1;}
+}
+
+@keyframes explode{
+  from{transform:scale(1);opacity:1;}
+  to{transform:scale(1.5);opacity:0;}
+}
+
+/* Animação de caminhada para os bonecos na rua */
+@keyframes walk{
+  from{transform:translateX(0);}
+  to{transform:translateX(50px);}
+}
+
+/* Posiciona o modal de injeção no topo da página em vez de centralizá‑lo verticalmente */
+.modal-overlay{
+  align-items:flex-start;
+  padding-top:20px;
+}
+
+/* === Uber mini‑game styles === */
+#uberGame {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  background: #f5f5f5;
+  border-top: 2px solid #ccc;
+  border-bottom: 2px solid #ccc;
+}
+.uber-car {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 18px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+  user-select: none;
+}
+.uber-car .label {
+  font-size: 12px;
+}
+@keyframes uberMove {
+  from { left: -80px; }
+  to { left: calc(100% - 80px); }
+}
+.uber-heli,
+.uber-bomb,
+.uber-explosion {
+  position: absolute;
+  font-size: 24px;
+  pointer-events: none;
+}
+
+/* === Tyson mini‑game styles === */
+/* Container do mini‑game: arena de luta escura com bordas sutis */
+#tysonGame {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+  background: #050505;
+  border-top: 2px solid #222;
+  border-bottom: 2px solid #222;
+}
+/* Ringue central: delimita a área de movimento dos lutadores */
+.tyson-ring {
+  position: absolute;
+  left: 5%;
+  top: 10%;
+  width: 90%;
+  height: 80%;
+  border: 4px solid #444;
+  border-radius: 8px;
+  box-shadow: inset 0 0 10px rgba(255,255,255,0.1);
+}
+/* Representação de cada lutador: emoji + rótulo */
+.tyson-fighter {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 18px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+.tyson-fighter .label {
+  font-size: 10px;
+  white-space: nowrap;
+}
+/* Efeito de KO/explosão ao eliminar um lutador */
+.tyson-ko {
+  position: absolute;
+  font-size: 24px;
+  pointer-events: none;
+}

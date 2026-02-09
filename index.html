@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Painel Guias — Monitor</title>
+  <!-- Main styles -->
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <img class="hero" alt="Header" src="DATA_URI_HERE" />
+    <h1>Painel Guias — GEAP/CNEN (persistente)</h1>
+    <div class="grid">
+      <div class="card">
+        <div class="hd"><h2>Filtros &amp; Ferramentas</h2></div>
+        <div class="bd">
+          <div class="card" id="quickFixBox" style="border:2px solid var(--ok);background:#f0fff4;margin-bottom:12px">
+            <div class="hd"><h2>Correção Rápida (para Valores Vazios)</h2></div>
+            <div class="bd">
+              <div class="legend" id="quickFixLabel" style="min-height:16px;">Clique em uma célula verde (valor vazio) para carregar.</div>
+              <input id="quickFixInput" placeholder="Nova Nomenclatura Manual..." disabled />
+              <div class="btns" style="margin-top:8px">
+                <button class="small" id="quickFixApply" disabled>Aplicar na Linha</button>
+                <button class="b-ok small" id="quickFixApplyAll" disabled>Aplicar a TODOS Visíveis</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="border:none;background:#fffdf1;margin-bottom:12px">
+            <div class="hd"><h2>Filtros simultâneos (3)</h2></div>
+            <div class="bd">
+              <div class="btns" style="gap:8px;flex-direction:column">
+                <div class="kv"><select class="f-col"></select><div class="btns"><select class="f-op"><option value="contains">Contém</option><option value="equals">Igual</option><option value="starts">Começa</option></select><input class="f-val" placeholder="valor…" /></div></div>
+                <div class="kv"><select class="f-col"></select><div class="btns"><select class="f-op"><option value="contains">Contém</option><option value="equals">Igual</option><option value="starts">Começa</option></select><input class="f-val" placeholder="valor…" /></div></div>
+                <div class="kv"><select class="f-col"></select><div class="btns"><select class="f-op"><option value="contains">Contém</option><option value="equals">Igual</option><option value="starts">Começa</option></select><input class="f-val" placeholder="valor…" /></div></div>
+              </div>
+              <div class="btns" style="margin-top:8px"><button class="b-ok small" id="applyFilters">Aplicar</button><button class="small" id="clearFilters">Limpar</button></div>
+              <div class="legend">As três condições se combinam com <b>AND</b>.</div>
+            </div>
+          </div>
+          <div class="card" style="border:none;background:#fffdf1;margin-bottom:12px">
+            <div class="hd"><h2>Comparação por lista</h2></div>
+            <div class="bd">
+              <select id="cmpCol" style="margin-bottom:8px"></select>
+              <textarea id="cmpBox" placeholder="Cole nomes/nº guia/CPF… (1 por linha ou separados por vírgula)"></textarea>
+              <div class="btns" style="margin-top:8px"><button class="b-ok small" id="applyCompare">Marcar coincidências</button><button class="small" id="clearCompare">Limpar marcações</button></div>
+              <div class="legend">Linhas coincidentes recebem brilho “MATCH”.</div>
+            </div>
+          </div>
+          <div class="card" style="border:none;background:#fffdf1;margin-bottom:12px">
+            <div class="hd"><h2>Catálogos: GEAP e CNEN</h2></div>
+            <div class="bd">
+              <div class="legend" style="margin-bottom:6px">Formato: <b>Código | Descrição | Valor</b> (TAB/;/,/|). Valor pode ter vírgula.</div>
+              <label>GEAP</label>
+              <textarea id="catGeap" placeholder="Código;Descrição;Valor"></textarea>
+              <label style="margin-top:8px">CNEN</label>
+              <textarea id="catCnen" placeholder="Código;Descrição;Valor"></textarea>
+              <div class="btns" style="margin-top:8px">
+                <button class="b-ok small" id="loadCats">Carregar catálogos</button>
+                <button class="small" id="clearCats">Limpar catálogos</button>
+              </div>
+              <div class="legend" id="catStats">Sem catálogos carregados.</div>
+            </div>
+          </div>
+          <div class="card" style="border:none;background:#fffdf1;">
+            <div class="hd"><h2>Valores &amp; Nomenclatura</h2></div>
+            <div class="bd">
+              <div class="btns">
+                <button class="b-primary small" id="fillPrices">Preencher valores (GEAP → CNEN)</button>
+                <button class="small" id="suggestNomen">Sugerir nomenclatura (linhas filtradas)</button>
+              </div>
+              <div class="legend">1) Código; 2) Nome (fuzzy); 3) Preenche Valor/Fonte/Nomenclatura/Data Verif.</div>
+            </div>
+          </div>
+          <div class="card" style="border:none;background:#fffdf1;margin-top:12px">
+            <div class="hd"><h2>Exportar (Dados Visíveis)</h2></div>
+            <div class="bd">
+              <div class="btns">
+                <button class="small b-ok" id="btnCopy">Copiar (TSV visível)</button>
+                <button class="small b-ok" id="btnCsv">CSV (visível)</button>
+                <button class="small b-ok" id="btnTxt">TXT (TSV visível)</button>
+              </div>
+              <div class="legend">Operam sobre as <b>linhas visíveis</b> (após filtros).</div>
+            </div>
+          </div>
+          <div class="card" style="border:none;background:#fffdf1;margin-top:12px">
+            <div class="hd"><h2>Backup (JSON)</h2></div>
+            <div class="bd">
+              <div class="btns">
+                <button class="small b-ok" id="btnJsonExport">Exportar (JSON)</button>
+                <button class="small" id="btnJsonImport">Importar (JSON)</button>
+              </div>
+              <div class="legend">Salva e carrega <b>TUDO</b> (tabela, catálogos, remessas) em um arquivo.</div>
+              <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+            </div>
+
+          <!-- Exportar para Google Sheets -->
+          <div class="card" style="border:none;background:#fffdf1;margin-top:12px">
+            <div class="hd"><h2>Exportar para Google Sheets</h2></div>
+            <div class="bd">
+              <input id="gsheetLink" placeholder="Link da planilha Google" style="width:100%;margin-bottom:6px" />
+              <input id="gsheetTab" placeholder="Nome da aba de destino" style="width:100%;margin-bottom:6px" />
+              <input id="gsheetScriptUrl" placeholder="URL do Web App (Apps Script)" style="width:100%;margin-bottom:6px" />
+              <div class="btns">
+                <button class="small b-ok" id="btnExportGSheet">Exportar p/ Google</button>
+              </div>
+              <div class="legend">Cole o link da planilha, o nome da aba e a URL de um Web App do Google Apps Script que trate o JSON. O Apps Script deve possuir permissão de escrita na planilha.</div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-stack" style="display: flex; flex-direction: column; gap: 12px; grid-column: 2;">
+        <div class="card">
+          <div class="hd">
+            <h2>Depósito de Guias (500)</h2>
+            <div class="btns">
+              <button class="small" id="addCol">+ Acrescentar Coluna</button>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="boneco-grid" id="bonecoGrid"></div>
+            <div class="btns" style="margin-top:10px">
+              <button id="limparBonecos">Limpar Bonecos (reset)</button>
+              <button class="b-danger" id="limparTabela">LIMPAR TABELA (reset)</button>
+            </div>
+            <div class="note">
+              <b>Fluxo:</b> 1. Copie guia (Ctrl+C). 2. Clique (👤) p/ carregar. 3. Clique (📋) p/ colar sem formatação. 4. Clique no boneco (🧑) p/ CONFIGURAR E ENVIAR.
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd">
+            <h2>Remessas de Pagamento (Checkout)</h2>
+            <div class="btns" style="gap: 15px;">
+              <strong id="checkoutGrandTotal" style="font-size: 16px; color: #0b1b2a;">Total: R$ 0,00</strong>
+              <button class="b-ok small" id="addRemessa">Nova Remessa</button>
+              <button class="small b-danger" id="clearCheckout">Limpar Tudo</button>
+            </div>
+          </div>
+          <div class="bd" style="padding-top: 0;">
+            <!-- Campo de busca para filtrar remessas por nome, guia ou data -->
+            <input type="text" id="remessaSearch" placeholder="Filtrar por nome, guia ou data..." style="width:100%;margin-bottom:8px" />
+            <div class="remessa-container" id="remessaContainer"></div>
+          </div>
+        </div>
+        <!-- Monitor removido: as remessas assumirão a funcionalidade de filtro -->
+
+        <!-- Rua dos Bonecos removida -->
+      </div>
+      <div class="card" style="grid-column: 1 / -1">
+        <div class="hd">
+          <h2>Tabela (editável + separador por guia)</h2>
+          <div class="btns">
+            <button class="small b-ok" id="btnCopyAll">Copiar Tabela (tudo)</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="tableWrap" id="tblWrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+          <div class="note" style="margin-top:6px">Colunas extras: <b>Valor (R$)</b>, <b>Fonte Valor</b>, <b>Nomenclatura Correta</b>, <b>Nomenclatura Manual</b>, <b>Código Manual</b>, <b>Data Verificação</b>.</div>
+        </div>
+      </div>
+
+      <!-- Mini‑game Super KO (iframe isolado) -->
+      <div class="card" style="grid-column: 1 / -1; margin-top:12px;">
+        <div class="hd">
+          <h2>Mini‑game Super KO</h2>
+          <div class="btns" style="gap:16px; align-items: center;">
+            <span style="font-weight:bold;">KOs: <span id="superKoCount">0</span></span>
+            <button class="small" id="btnResetSuperKo">Zerar KOs</button>
+          </div>
+        </div>
+        <div class="bd" style="padding:0;">
+          <!-- O jogo roda em um iframe independente. A página fight.html expõe as funções
+               fightSpawnFighter(label) e fightReset() no contexto do iframe, que
+               serão acessadas via postMessage. -->
+          <iframe id="fightIframe" src="/fight.html" style="width:100%; height:400px; border:none;"></iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div id="injModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="injModalTitle">Configurar Linhas</h3>
+        <button class="small" onclick="closeInjModal()">X</button>
+      </div>
+      <div class="modal-body" id="injModalBody"></div>
+      <div class="modal-foot">
+        <button style="margin-right:auto" onclick="saveBonecoConfigOnly()">💾 Salvar (Manter no Boneco)</button>
+        <button onclick="closeInjModal()">Cancelar</button>
+        <button class="b-ok" id="btnConfirmInj">Confirmar e Enviar</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+  <!-- O mini‑game foi migrado para um iframe isolado (public/fight.html). -->
+</body>
+</html>

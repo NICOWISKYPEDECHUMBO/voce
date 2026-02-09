@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super KO – Painel Guias</title>
+  <!-- Carrega React e ReactDOM em UMD para uso com Babel. A versão de produção é mais leve. -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel transforma JSX em tempo de execução. Isso torna o desenvolvimento mais simples, sem bundler. -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    /* Base reset e fonte monospace para lembrar o visual original */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0a0f23;
+      color: #e5e7eb;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100%;
+    }
+    #root {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+    /* Estilos para o cabeçalho do jogo */
+    .superko-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background-color: #091221;
+      border-bottom: 4px solid #334155;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .superko-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #facc15;
+      text-shadow: 2px 2px 0 #7f1d1d;
+    }
+    .superko-controls {
+      display: flex;
+      gap: 12px;
+    }
+    .superko-controls button {
+      background-color: #1e3a8a;
+      border: none;
+      color: #ffffff;
+      padding: 6px 10px;
+      border-bottom: 3px solid #0f2f6e;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+    .superko-controls button:hover {
+      background-color: #2a4fae;
+    }
+    .superko-controls button:active {
+      transform: translateY(2px);
+    }
+    /* Área de ringue para os lutadores */
+    .superko-ring {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1e293b 0%, #0a192f 100%);
+    }
+    .fighter {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 80px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .fighter:hover {
+      transform: scale(1.05);
+    }
+    .fighter-label {
+      background: rgba(255,255,255,0.9);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.55rem;
+      color: #1e293b;
+      margin-bottom: 4px;
+      text-align: center;
+      max-width: 70px;
+      word-break: break-word;
+    }
+    .fighter-emoji {
+      font-size: 2rem;
+    }
+    .scoreboard {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-left: auto;
+      font-size: 0.9rem;
+    }
+    .scoreboard span {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    /*
+     * Ícones substitutos: usamos emojis simples ao invés de importar uma biblioteca
+     * externa. Isso reduz dependências sem comprometer a usabilidade.
+     */
+    const Icon = ({ children, size = 20 }) => (
+      <span style={{ fontSize: size, lineHeight: 1 }}>{children}</span>
+    );
+    const Upload = (props) => <Icon {...props}>⬆️</Icon>;
+    const Download = (props) => <Icon {...props}>⬇️</Icon>;
+    const Trash2 = (props) => <Icon {...props}>🗑️</Icon>;
+    const FileText = (props) => <Icon {...props}>📄</Icon>;
+    const Swords = (props) => <Icon {...props}>⚔️</Icon>;
+    const ZoomIn = (props) => <Icon {...props}>➕</Icon>;
+    const ZoomOut = (props) => <Icon {...props}>➖</Icon>;
+    const ChevronLeft = (props) => <Icon {...props}>◀️</Icon>;
+    const ChevronRight = (props) => <Icon {...props}>▶️</Icon>;
+    const Trophy = (props) => <Icon {...props}>🏆</Icon>;
+    const Target = (props) => <Icon {...props}>🎯</Icon>;
+    const Clock = (props) => <Icon {...props}>⏰</Icon>;
+    const RotateCcw = (props) => <Icon {...props}>🔄</Icon>;
+    const Play = (props) => <Icon {...props}>▶️</Icon>;
+    const Pause = (props) => <Icon {...props}>⏸️</Icon>;
+
+    /*
+     * Componente Fighter: representa um lutador dentro do ringue. Exibe
+     * um emoji aleatório (punho, luta etc.) e o label. Quando clicado,
+     * remove o lutador e incrementa o contador de KOs.
+     */
+    function Fighter({ fighter, onKO }) {
+      return (
+        <div
+          className="fighter"
+          style={{ left: fighter.x, top: fighter.y }}
+          onClick={() => onKO(fighter.id)}
+        >
+          <div className="fighter-emoji">{fighter.emoji}</div>
+          <div className="fighter-label">{fighter.label}</div>
+        </div>
+      );
+    }
+
+    /**
+     * Gera um lutador com posição e velocidade aleatórias. Cada
+     * lutador mantém um ID único, um rótulo e emojis diferentes.
+     */
+    function createFighter(label, ringWidth, ringHeight) {
+      const emojis = ['🥊','🤼','🥋','🤺','👊','💥'];
+      const w = 80;
+      const h = 60;
+      const maxX = Math.max(0, ringWidth - w);
+      const maxY = Math.max(0, ringHeight - h);
+      return {
+        id: Date.now() + Math.random(),
+        label: String(label || 'Guia'),
+        emoji: emojis[Math.floor(Math.random() * emojis.length)],
+        x: Math.random() * maxX,
+        y: Math.random() * maxY,
+        vx: (Math.random() * 2 - 1) * 1.5,
+        vy: (Math.random() * 2 - 1) * 1.5,
+      };
+    }
+
+    /**
+     * Componente principal do jogo. Mantém uma lista de lutadores e um
+     * contador de KOs. Exibe o ringue e controla a animação dos
+     * lutadores através de requestAnimationFrame.
+     */
+    function App() {
+      const ringRef = useRef(null);
+      const [fighters, setFighters] = useState([]);
+      const [koCount, setKoCount] = useState(0);
+      const animationRef = useRef(null);
+
+      /**
+       * Move todos os lutadores a cada frame. Quando batem nas bordas,
+       * invertem a direção. Usa requestAnimationFrame para animação suave.
+       */
+      const animate = () => {
+        setFighters(prev => {
+          if (!ringRef.current) return prev;
+          const rect = ringRef.current.getBoundingClientRect();
+          return prev.map(f => {
+            let { x, y, vx, vy } = f;
+            x += vx;
+            y += vy;
+            if (x <= 0 || x >= rect.width - 80) vx = -vx;
+            if (y <= 0 || y >= rect.height - 60) vy = -vy;
+            return { ...f, x, y, vx, vy };
+          });
+        });
+        animationRef.current = requestAnimationFrame(animate);
+      };
+
+      useEffect(() => {
+        animationRef.current = requestAnimationFrame(animate);
+        return () => cancelAnimationFrame(animationRef.current);
+      }, []);
+
+      /**
+       * Adiciona um novo lutador com o rótulo fornecido. Usa as dimensões
+       * atuais do ringue para calcular posição inicial.
+       */
+      const spawnFighter = (label) => {
+        if (!ringRef.current) return;
+        const rect = ringRef.current.getBoundingClientRect();
+        setFighters(prev => [
+          ...prev,
+          createFighter(label, rect.width, rect.height)
+        ]);
+      };
+
+      /**
+       * Remove um lutador pelo ID e incrementa o contador de KOs.
+       */
+      const removeFighter = (id) => {
+        setFighters(prev => prev.filter(f => f.id !== id));
+        setKoCount(c => {
+          const newCount = c + 1;
+          // Notifica o pai (painel principal) que um KO foi registrado. Isso
+          // permite atualizar o marcador no painel fora do iframe. O uso de
+          // "*" aqui é seguro porque não se envia nenhuma informação sensível.
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'superko_ko', count: newCount }, '*');
+            }
+          } catch (e) {}
+          return newCount;
+        });
+      };
+
+      /**
+       * Remove todos os lutadores e zera o contador. Usado pelo botão
+       * "Zerar KOs" no painel principal.
+       */
+      const resetGame = () => {
+        setFighters([]);
+        setKoCount(() => {
+          // Notifica o pai que o contador foi zerado
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'superko_reset' }, '*');
+            }
+          } catch (e) {}
+          return 0;
+        });
+      };
+
+      /**
+       * Exponha funções globais para comunicação com o painel principal.
+       * "spawn" cria um novo lutador; "reset" limpa tudo.
+       */
+      useEffect(() => {
+        window.fightSpawnFighter = (label) => spawnFighter(label);
+        window.fightReset = () => resetGame();
+        const msgHandler = (event) => {
+          const d = event && event.data ? event.data : null;
+          if (!d || typeof d !== 'object') return;
+          if (d.type === 'spawn') {
+            spawnFighter(d.label);
+          } else if (d.type === 'reset') {
+            resetGame();
+          }
+        };
+        window.addEventListener('message', msgHandler);
+        return () => {
+          window.removeEventListener('message', msgHandler);
+        };
+      }, []);
+
+      return (
+        <div style={{display:'flex',flexDirection:'column',width:'100%',height:'100%'}}>
+          {/* Cabeçalho do jogo */}
+          <div className="superko-header">
+            <div className="superko-title">
+              <Swords size={24} /> SUPER KO
+            </div>
+            <div className="scoreboard">
+              <span>KOs:</span> <span>{koCount}</span>
+              <button onClick={() => resetGame()}><RotateCcw size={16} /> Zerar KOs</button>
+            </div>
+          </div>
+          {/* Ringue onde os lutadores se movem */}
+          <div ref={ringRef} className="superko-ring">
+            {fighters.map(f => (
+              <Fighter key={f.id} fighter={f} onKO={removeFighter} />
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // Monta o aplicativo no elemento root
+    const rootEl = document.getElementById('root');
+    ReactDOM.createRoot(rootEl).render(<App />);
+  </script>
+</body>
+</html>

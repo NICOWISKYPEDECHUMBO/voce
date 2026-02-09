@@ -1,0 +1,16 @@
+{
+  "name": "painel-guias-vite",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview",
+    "server": "python server.py"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vite": "^5.0.0"
+  },
+  "packageManager": "npm@10"
+}
